@@ -1,27 +1,120 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@500;700&family=Open+Sans:wght@400;600&family=Playfair+Display:ital@1&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+    /* Your Relief Physio — palette from @your_reliefphysio brand (soft medical teal + cream) */
+    --color-deep-teal: #1A6278;
+    --color-soft-teal: #58A4B8;
+    --color-pale-mint: #C5E4ED;
+    --color-cream: #F8F6F1;
+    --color-shadow-navy: #163844;
+    --color-white: #FFFFFF;
+    --color-error: #D64045;
+    --color-success: #3A9E6B;
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+    /* Shadcn Mappings (using HSL values of YRP colors for opacity support) */
+    --background: 40 26% 95%; /* Cream */
+    --foreground: 178 49% 11%; /* Shadow Navy */
+    
+    --card: 0 0% 100%; /* White */
+    --card-foreground: 178 49% 11%;
+    
+    --popover: 0 0% 100%;
+    --popover-foreground: 178 49% 11%;
+    
+    --primary: 181 54% 20%; /* Deep Teal */
+    --primary-foreground: 0 0% 100%;
+    
+    --secondary: 179 26% 48%; /* Soft Teal */
+    --secondary-foreground: 0 0% 100%;
+    
+    --muted: 173 23% 80%; /* Pale Mint */
+    --muted-foreground: 181 54% 20%;
+    
+    --accent: 173 23% 80%;
+    --accent-foreground: 181 54% 20%;
+    
+    --destructive: 358 63% 54%; /* Error */
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 173 23% 80%; /* Pale Mint */
+    --input: 173 23% 80%;
+    --ring: 179 26% 48%; /* Soft Teal */
+    
+    --radius: 0.75rem; /* 12px for cards as requested */
+  }
+
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+
+  /* Tailwind /opacity modifiers fail on arbitrary CSS var colors — use these on dark sections */
+  .text-on-dark {
+    @apply text-white/95;
+  }
+  .text-on-dark-muted {
+    @apply text-white/80;
+  }
+  .text-on-dark-subtle {
+    @apply text-white/55;
+  }
+
+  @keyframes float-chip {
+    0%,
+    100% {
+      transform: translate(-50%, -50%) translateY(0);
+    }
+    50% {
+      transform: translate(-50%, -50%) translateY(-8px);
+    }
+  }
+
+  @keyframes robot-bubble-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes robot-typing-dot {
+    0%,
+    60%,
+    100% {
+      opacity: 0.35;
+      transform: translateY(0);
+    }
+    30% {
+      opacity: 1;
+      transform: translateY(-3px);
+    }
+  }
+
+  @keyframes robot-pulse-ring {
+    0%,
+    100% {
+      opacity: 0.45;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.85;
+      transform: scale(1.04);
+    }
   }
 }

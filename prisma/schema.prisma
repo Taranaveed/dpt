@@ -1,0 +1,211 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String
+  password      String?
+  role          Role      @default(PATIENT)
+  emailVerified DateTime?
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts      Account[]
+  sessions      Session[]
+  doctorProfile DoctorProfile?
+  appointments  Appointment[]
+  reviews       Review[]
+  notifications Notification[]
+  aiPrescriptions AiPrescription[]
+}
+
+enum Role {
+  PATIENT
+  DOCTOR
+  ADMIN
+}
+
+model DoctorProfile {
+  id                 String  @id @default(cuid())
+  userId             String  @unique
+  user               User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  licenseNumber      String
+  specialties        String[]
+  bio                String  @db.Text
+  yearsExp           Int
+  languages          String[]
+  consultFee         Float
+  currency           String  @default("PKR")
+  isVerified         Boolean @default(false)
+  isPending          Boolean @default(true)
+  rejectionReason    String?
+  homeVisits         Boolean @default(false)
+  homeVisitFee       Float?
+  coverageRadius     Int?
+  latitude           Float?
+  longitude          Float?
+  address            String?
+  city               String?
+  country            String?
+  rating             Float?
+  totalReviews       Int     @default(0)
+  profilePhoto       String?
+  subscriptionId     String?
+  subscriptionStatus String?
+  subscriptionPlan   String?
+  subscriptionEnds   DateTime?
+
+  slots        AvailabilitySlot[]
+  appointments Appointment[]
+}
+
+model AvailabilitySlot {
+  id        String        @id @default(cuid())
+  doctorId  String
+  doctor    DoctorProfile @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  dayOfWeek Int
+  startTime String
+  endTime   String
+  isBooked  Boolean       @default(false)
+}
+
+model Appointment {
+  id              String            @id @default(cuid())
+  patientId       String
+  patient         User              @relation(fields: [patientId], references: [id])
+  doctorId        String
+  doctor          DoctorProfile     @relation(fields: [doctorId], references: [id])
+  type            AppointmentType
+  startTime       DateTime
+  endTime         DateTime
+  status          AppointmentStatus @default(PENDING)
+  notes           String?           @db.Text
+  patientNotes    String?           @db.Text
+  roomUrl         String?
+  stripePaymentId String?
+  address         String?
+  createdAt       DateTime          @default(now())
+
+  review Review?
+}
+
+enum AppointmentType {
+  ONLINE
+  HOME_VISIT
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+model Protocol {
+  id          String    @id @default(cuid())
+  specialty   Specialty
+  slug        String    @unique
+  title       String
+  overview    String    @db.Text
+  content     Json
+  isPublished Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+enum Specialty {
+  NEURO
+  MSK
+  GYNAECOLOGICAL
+  PAEDIATRIC
+}
+
+model Review {
+  id            String      @id @default(cuid())
+  appointmentId String      @unique
+  appointment   Appointment @relation(fields: [appointmentId], references: [id])
+  patientId     String
+  patient       User        @relation(fields: [patientId], references: [id])
+  rating        Int
+  comment       String?     @db.Text
+  isFlagged     Boolean     @default(false)
+  createdAt     DateTime    @default(now())
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType
+  title     String
+  message   String
+  isRead    Boolean          @default(false)
+  link      String?
+  createdAt DateTime         @default(now())
+}
+
+enum NotificationType {
+  APPOINTMENT_REMINDER
+  BOOKING_RECEIVED
+  NOTES_AVAILABLE
+  SUBSCRIPTION_RENEWAL
+  ACCOUNT_APPROVED
+  ACCOUNT_REJECTED
+  GENERAL
+}
+
+model AiPrescription {
+  id             String   @id @default(cuid())
+  userId         String?
+  user           User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  prescriptionNo String   @unique
+  specialty      String
+  specialtyLabel String
+  chiefComplaint String
+  painLevel      Int
+  performa       Json
+  treatmentPlan  String   @db.Text
+  createdAt      DateTime @default(now())
+}
